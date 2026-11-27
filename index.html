@@ -1,0 +1,111 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Product Performance Dashboard</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f4f6fa;--card:#fff;--ink:#1c2230;--mut:#7b8497;--line:#e3e7ef;--dark:#1f2430;--blue:#4a63b8;--gold:#f2c35a;--bad:#d9533f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#12151c;--card:#1b2029;--ink:#e8ebf2;--mut:#8d96a8;--line:#2a3040;--dark:#0c0f15}}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 system-ui,sans-serif;padding:20px}
+h1{font-size:20px;margin:0}.sub{color:var(--mut);font-size:12px;margin:2px 0 12px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}.tabs button{border-radius:20px;display:flex;gap:6px;align-items:center}.tabs button.on{background:var(--dark);color:#fff;border-color:var(--dark)}.tabs i{width:9px;height:9px;border-radius:50%}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.k{background:var(--dark);color:#fff;border-radius:10px;padding:14px;border-right:5px solid var(--c)}.k b{font-size:26px;display:block;margin:4px 0}.k span{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#b9c0d0}.k i{font-style:normal;font-size:11px;color:#b9c0d0}.up{color:#4ade80!important}.dn{color:#f87171!important}
+.box{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-top:16px}
+.f{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}.f label{font-size:10px;letter-spacing:.06em;color:var(--mut);text-transform:uppercase;display:flex;flex-direction:column;gap:4px}
+input,select{padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);font:inherit;min-width:0}
+button{padding:8px 12px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);cursor:pointer;font:inherit}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-top:16px}.g .box{margin:0}.g h3{margin:0;font-size:14px}.g small,.note{color:var(--mut);font-size:11px}
+.hb{display:grid;grid-template-columns:120px 1fr 44px;gap:8px;align-items:center;margin:7px 0;font-size:11px}.hb.c{cursor:pointer}.hb em{background:var(--blue);height:14px;border-radius:2px;display:block}.hb.on em{outline:2px solid var(--gold)}.hb span{color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hb b{text-align:right}
+svg{width:100%;height:200px;margin-top:6px}svg text{fill:var(--mut);font-size:9px}.vb{cursor:pointer}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:760px;margin-top:10px}th{background:#8e97ab;color:#fff;font-size:10px;letter-spacing:.06em;text-transform:uppercase;text-align:left;padding:8px}td{padding:8px;border-bottom:1px solid var(--line)}tr.r{cursor:pointer}tr.r:hover{background:var(--bg)}td.n{text-align:right}th.n{text-align:right}
+.leg{font-size:10px;color:var(--mut);display:flex;gap:10px;flex-wrap:wrap}.leg b{display:inline-block;width:9px;height:9px;margin-right:3px}
+
+#report h2{font-size:18px;margin:16px 0 2px}#report h4{margin:18px 0 0;font-size:13px}#report .note{margin:0}
+@media print{body{background:#fff!important;color:#000!important;padding:0}body>*:not(#repbox){display:none!important}#repbox{border:0;margin:0;padding:0}#repbox>*:not(#report){display:none!important}th{background:#8e97ab!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}table{min-width:0}#report h4{break-after:avoid}tr{break-inside:avoid}}
+</style></head><body>
+<h1>Product Performance Dashboard</h1><div class="sub">Solar Gen · Biolite · IONA Fan · Solarun Freezer · Koolboks · live from the five Google Sheet trackers<span id="stamp" style="margin-left:10px"></span> <button id="rf" style="padding:2px 10px;font-size:11px" onclick="load()">Refresh now</button></div>
+<div class="tabs" id="tabs"></div><div class="kpis" id="kpis"></div>
+<div class="box"><b>Filters &amp; slicers</b><div class="f" style="margin-top:12px">
+<label>Year<select id="yr"><option>All years</option><option>2022</option><option>2023</option><option>2024</option><option>2025</option><option selected>2026</option><option>2027</option></select></label>
+<label>Sold from<input type="date" id="from" value="2026-01-01"></label><label>Sold to<input type="date" id="to" value="2026-12-31"></label>
+<label>Product<select id="p"></select></label><label>Model<select id="m"></select></label><label>Province<select id="pr"></select></label><label>District<select id="di"></select></label>
+<label>Shop / agent<select id="sh"></select></label><label>Account status<select id="st"></select></label><label>&nbsp;<button id="reset">Reset filters</button></label></div>
+<div class="note" style="margin-top:8px">Fault figures follow the date, product, province and district filters (the Aftersale tabs have no shop, model or status).</div></div>
+<div class="g">
+<div class="box"><h3>Sales by product</h3><small>Click a bar to filter</small><div id="c1"></div></div>
+<div class="box" style="grid-column:span 2;min-width:300px"><h3>Sales over time</h3><small>Click a bar to zoom in</small><svg id="c2" viewBox="0 0 640 200"></svg><div class="leg" id="leg"></div></div>
+<div class="box"><h3>Sales by district</h3><small>Top 10 · click to filter</small><div id="c3"></div></div>
+<div class="box"><h3>Top shops / agents</h3><small>Top 8 · click to filter</small><div id="c4"></div></div>
+<div class="box"><h3>Top fault types</h3><small>From the Aftersale tabs</small><div id="c5"></div></div>
+<div class="box"><h3>Account status</h3><small>Click to filter</small><div id="c6"></div></div></div>
+<div class="box"><b>Breakdown</b><div class="note">Click a row to filter by it</div>
+<div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:8px">Group by <select id="dim"></select> Show <select id="len"><option>10</option><option selected>25</option><option>100</option></select> entries <input id="q" placeholder="Search" style="margin-left:auto"></div>
+<div class="tw"><table><thead><tr><th>Name</th><th class="n">Sales</th><th class="n">Sales value</th><th class="n">Collected</th><th class="n">Faults</th><th class="n">Faults / 100 sales</th><th class="n">Open faults</th><th class="n">Installed</th><th class="n">Install pending</th></tr></thead><tbody id="tb"></tbody></table></div></div>
+<div class="box" id="repbox"><b>Management report</b><div class="note">After-sales faults, steps taken and installations for all products. Ignores the filters above and is compared with the period just before it.</div>
+<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px"><select id="rp"><option value="w0">Weekly: last week (Mon–Sun)</option><option value="w1">Weekly: this week so far</option><option value="m0">Monthly: last month</option><option value="m1">Monthly: this month so far</option></select><button onclick="repCsv()">Download Excel (CSV)</button><button onclick="window.print()">Print / Save as PDF</button></div>
+<div id="report"></div></div>
+<script>
+let M=null;const $=i=>document.getElementById(i),PC=['#e0a526','#4a63b8','#1fa38a','#d9533f','#8e5bd0'];
+const C=[['p','Product',0,'All products','P'],['m','Model',1,'All models','MD'],['pr','Province',3,'All provinces','PR'],['di','District',4,'All districts','DI'],['sh','Shop / agent',5,'All shops','SH'],['st','Account status',6,'All statuses','ST']],FI={p:0,pr:2,di:3},F={};
+const E0=Date.UTC(2020,0,1),dn=s=>Math.round((Date.parse(s)-E0)/864e5),dd=n=>new Date(E0+n*864e5),esc=s=>String(s).replace(/'/g,"\\'");
+function fill(){C.forEach(c=>{F[c[0]]='';const names=M[c[4]],ord=names.map((n,i)=>i).sort((a,b)=>names[a].localeCompare(names[b]));$(c[0]).innerHTML=`<option value="">${c[3]}</option>`+ord.map(i=>`<option value="${i}">${names[i]}</option>`).join('');$(c[0]).onchange=e=>{F[c[0]]=e.target.value===''?'':+e.target.value;draw()}});
+$('dim').innerHTML=C.slice(0,5).map(c=>`<option value="${c[0]}">${c[1]}</option>`).join('');$('dim').value='p';}
+['from','to','len','q','dim'].forEach(i=>$(i).oninput=draw);
+$('yr').onchange=e=>{const y=e.target.value;$('from').value=y[0]=='A'?'2022-01-01':y+'-01-01';$('to').value=y[0]=='A'?'2026-12-31':y+'-12-31';draw()};
+$('reset').onclick=()=>{C.forEach(c=>{F[c[0]]='';$(c[0]).value=''});$('yr').value='2026';$('from').value='2026-01-01';$('to').value='2026-12-31';$('q').value='';draw()};
+function pick(k,v){F[k]=F[k]===v?'':v;$(k).value=F[k];draw()}
+function zoom(a,b){$('from').value=dd(a).toISOString().slice(0,10);$('to').value=dd(b).toISOString().slice(0,10);draw()}
+const sS=(lo,hi,skip)=>M.S.filter(r=>r[2]>=lo&&r[2]<=hi&&C.every(c=>c[0]==skip||F[c[0]]===''||r[c[2]]===F[c[0]])),
+sF=(lo,hi,skip)=>M.F.filter(r=>r[1]>=lo&&r[1]<=hi&&Object.keys(FI).every(k=>k==skip||F[k]===''||r[FI[k]]===F[k]));
+const sm=(a,i)=>a.reduce((s,r)=>s+r[i],0),fmt=n=>n>=1e9?(n/1e9).toFixed(2)+'B':n>=1e6?(n/1e6).toFixed(1)+'M':n.toLocaleString();
+function st(lo,hi){const s=sS(lo,hi),f=sF(lo,hi),v=sm(s,7)*1e3,pd=sm(s,8)*1e3,op=f.filter(r=>/pend|prog/i.test(M.MS[r[4]])).length,ip=s.filter(r=>r[9]==2).length;return{n:s.length,v,pd,cp:v?pd/v*100:null,f:f.length,r:s.length?f.length/s.length*100:null,op,ip,id:s.filter(r=>r[9]==1).length,it:s.filter(r=>r[9]>0).length}}
+function kpi(l,v,pv,c,fm,inv,sub){let dl;if(pv&&v!=null){const p=(v-pv)/pv*100;dl=`<i class="${(p>=0)!=!!inv?'up':'dn'}">${p>=0?'↑':'↓'} ${Math.abs(p).toFixed(1)}% vs previous period</i>`}else dl=`<i>${sub||'no earlier period to compare'}</i>`;return`<div class="k" style="--c:${c}"><span>${l}</span><b>${v==null?'–':fm?fm(v):v.toLocaleString()}</b>${dl}</div>`}
+function hb(el,key,cnt,limit,names){const e=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,limit),m=e.length?e[0][1]:1;$(el).innerHTML=e.map(([i,v])=>`<div class="hb ${key?'c':''} ${key&&F[key]===+i?'on':''}" ${key?`onclick="pick('${key}',${i})"`:''}><span title="${names[i]}">${names[i]}</span><em style="width:${v/m*100}%"></em><b>${v.toLocaleString()}</b></div>`).join('')||'<small>No data</small>'}
+const cnt=(a,i)=>a.reduce((m,r)=>(m[r[i]]=(m[r[i]]||0)+1,m),{});
+function draw(){if(!M)return;const lo=dn($('from').value||'2020-01-01'),hi=dn($('to').value||'2030-01-01'),span=hi-lo+1,pl=lo-span,ph=lo-1,s=st(lo,hi),p=st(pl,ph),a=sS(lo,hi);
+$('tabs').innerHTML=`<button class="${F.p===''?'on':''}" onclick="pick('p','${F.p}')">All products</button>`+M.P.map((n,i)=>`<button class="${F.p===i?'on':''}" onclick="F.p=${i};$('p').value=${i};draw()"><i style="background:${PC[i]}"></i>${n}</button>`).join('');
+$('kpis').innerHTML=kpi('Total sales',s.n,p.n,'#4a63b8')+kpi('Sales value',s.v,p.v,'#2fa36b',fmt)+kpi('Collected',s.cp,p.cp,'#1fa38a',v=>v.toFixed(0)+'%')+kpi('Faulty returns',s.f,p.f,'#d9533f',0,1)+kpi('Faults per 100 sales',s.r,p.r,'#e0a526',v=>v.toFixed(1),1)+kpi('Open faults',s.op,p.op,'#8e97ab',0,1)+kpi('Installs pending',s.ip,p.ip,'#f2c35a',0,1,'of '+s.it+' tracked (Solar Gen, IONA)');
+hb('c1','p',cnt(sS(lo,hi,'p'),0),9,M.P);hb('c3','di',cnt(sS(lo,hi,'di'),4),10,M.DI);hb('c4','sh',cnt(sS(lo,hi,'sh'),5),8,M.SH);hb('c6','st',cnt(sS(lo,hi,'st'),6),8,M.ST);hb('c5',0,cnt(sF(lo,hi),6),8,M.IS);
+// time chart
+const all=a.length?[Math.min(...a.map(r=>r[2])),Math.max(...a.map(r=>r[2]))]:[lo,hi],d0=dd(all[0]),d1=dd(all[1]),yearly=(d1-d0)/864e5>800,G=[];
+if(a.length){for(let y=d0.getUTCFullYear();y<=d1.getUTCFullYear();y++)for(let m=yearly?0:(y==d0.getUTCFullYear()?d0.getUTCMonth():0);m<=(yearly?0:(y==d1.getUTCFullYear()?d1.getUTCMonth():11));m++){const l=yearly?Date.UTC(y,0,1):Date.UTC(y,m,1),h=yearly?Date.UTC(y+1,0,0):Date.UTC(y,m+1,0);G.push({t:yearly?''+y:y+'-'+String(m+1).padStart(2,'0'),a:Math.round((l-E0)/864e5),b:Math.round((h-E0)/864e5),c:M.P.map(()=>0)})}
+a.forEach(r=>{const g=G.find(g=>r[2]>=g.a&&r[2]<=g.b);if(g)g.c[r[0]]++});}
+const mx=Math.max(1,...G.map(g=>g.c.reduce((x,y)=>x+y,0))),w=600/Math.max(G.length,1);
+$('c2').innerHTML=G.map((g,i)=>{let y=165,o='';g.c.forEach((v,k)=>{const h=v/mx*140;y-=h;o+=`<rect x="${30+i*w+1}" y="${y}" width="${Math.max(w-2,1)}" height="${h}" fill="${PC[k]}"/>`});return`<g class="vb" onclick="zoom(${g.a},${g.b})">${o}${G.length<=26||i%4==0?`<text transform="translate(${30+i*w+w/2},178) rotate(40)">${g.t}</text>`:''}<title>${g.t}: ${g.c.reduce((x,y)=>x+y,0)}</title></g>`}).join('')+`<text x="2" y="20">${mx}</text>`;
+$('leg').innerHTML=M.P.map((n,i)=>`<span><b style="background:${PC[i]}"></b>${n}</span>`).join('');
+// breakdown
+const dm=$('dim').value,dc=C.find(c=>c[0]==dm),sg=sS(lo,hi,dm),fg=sF(lo,hi,dm),keys=[...new Set(sg.map(r=>r[dc[2]]))],q=$('q').value.toLowerCase();
+const rows=keys.filter(k=>M[dc[4]][k].toLowerCase().includes(q)).map(k=>{const x=sg.filter(r=>r[dc[2]]==k),v=sm(x,7)*1e3,pd=sm(x,8)*1e3,hasF=dm in FI,f=hasF?fg.filter(r=>r[FI[dm]]==k):[];return{k,n:x.length,v,cp:v?pd/v*100:0,f:hasF?f.length:null,r:hasF&&x.length?f.length/x.length*100:null,op:hasF?f.filter(r=>/pend|prog/i.test(M.MS[r[4]])).length:null,id:x.filter(r=>r[9]==1).length,ip:x.filter(r=>r[9]==2).length,it:x.some(r=>r[9]>0)}}).sort((a,b)=>b.n-a.n).slice(0,+$('len').value);
+$('tb').innerHTML=rows.map(r=>`<tr class="r" onclick="pick('${dm}',${r.k})"><td>${M[dc[4]][r.k]}</td><td class="n">${r.n.toLocaleString()}</td><td class="n">${fmt(r.v)}</td><td class="n">${r.cp.toFixed(0)}%</td><td class="n">${r.f??'–'}</td><td class="n">${r.r==null?'–':r.r.toFixed(1)}</td><td class="n">${r.op??'–'}</td><td class="n">${r.it?r.id:'–'}</td><td class="n">${r.it?r.ip:'–'}</td></tr>`).join('')||'<tr><td colspan=9>No matching records</td></tr>'}
+let REP=null;
+function repPeriod(){const t=dn(new Date().toISOString().slice(0,10)),k=$('rp').value,x=dd(t),d0=a=>Math.round((a-E0)/864e5);let lo,hi,plo,phi;
+if(k[0]=='w'){const mon=t-(x.getUTCDay()+6)%7;if(k=='w0'){lo=mon-7;hi=mon-1}else{lo=mon;hi=t}plo=lo-7;phi=plo+(hi-lo)}
+else{const y=x.getUTCFullYear(),m=x.getUTCMonth();if(k=='m0'){lo=d0(Date.UTC(y,m-1,1));hi=d0(Date.UTC(y,m,0))}else{lo=d0(Date.UTC(y,m,1));hi=t}const q=dd(lo);plo=d0(Date.UTC(q.getUTCFullYear(),q.getUTCMonth()-1,1));phi=k=='m0'?lo-1:plo+(hi-lo)}
+return{lo,hi,plo,phi,k}}
+const isRes=r=>/resolv|deliver|closed|done/i.test(M.MS[r[4]]),isPen=r=>/pend|prog/i.test(M.MS[r[4]]);
+function repData(lo,hi,pi){const Z=M.F.filter(r=>r[1]>=lo&&r[1]<=hi&&(pi==null||r[0]==pi)),Ins=M.I.filter(r=>r[2]>=lo&&r[2]<=hi&&r[3]==1&&(pi==null||r[0]==pi)),res=Z.filter(isRes);
+return{F:Z,n:Z.length,res:res.length,pen:Z.filter(isPen).length,days:res.length?res.reduce((s,r)=>s+r[7],0)/res.length:0,ins:Ins.length,late:Ins.filter(r=>r[5]).length}}
+const iso=n=>dd(n).toISOString().slice(0,10),chg=(a,b)=>b?((a-b)/b*100).toFixed(1)+'%':'–',rt=(a,b)=>b?Math.round(a/b*100)+'%':'–';
+function grp(a,i,names,lim){const c={};a.forEach(r=>{const o=c[r[i]]||(c[r[i]]=[0,0,0]);o[0]++;if(isRes(r))o[1]++;if(isPen(r))o[2]++});return Object.entries(c).sort((x,y)=>y[1][0]-x[1][0]).slice(0,lim).map(([k,v])=>[names[k],...v])}
+function topc(a,i,names,lim,tot){const c={};a.forEach(r=>c[r[i]]=(c[r[i]]||0)+1);return Object.entries(c).sort((x,y)=>y[1]-x[1]).slice(0,lim).map(([k,v])=>[names[k],v,rt(v,tot)])}
+function drawReport(){if(!M)return;const P=repPeriod(),c=repData(P.lo,P.hi),p=repData(P.plo,P.phi),kind=P.k[0]=='w'?'Weekly':'Monthly',pend=M.I.filter(r=>r[3]==0),pendNow=pend.length;
+const r1=d=>+d.days.toFixed(1);
+REP={title:kind+' After-Sales & Installation Report',period:iso(P.lo)+' to '+iso(P.hi),prev:iso(P.plo)+' to '+iso(P.phi),gen:new Date().toISOString().slice(0,10),sec:[
+{t:'After-sales faults: summary',h:['Metric','This period','Previous period','Change'],r:[['Faults received',c.n,p.n,chg(c.n,p.n)],['Resolved',c.res,p.res,chg(c.res,p.res)],['Still pending / in progress',c.pen,p.pen,chg(c.pen,p.pen)],['Status not recorded in tracker',c.n-c.res-c.pen,p.n-p.res-p.pen,''],['Resolution rate',rt(c.res,c.n),rt(p.res,p.n),''],['Average days with service centre (resolved)',r1(c),r1(p),chg(r1(c),r1(p))]]},
+{t:'Faults by product',h:['Product','Received','Resolved','Pending','Status not recorded','Resolution rate'],r:M.P.map((n,i)=>{const d=repData(P.lo,P.hi,i);return[n,d.n,d.res,d.pen,d.n-d.res-d.pen,rt(d.res,d.n)]})},
+{t:'Faults by product type',h:['Product type','Received','Resolved','Pending'],r:grp(c.F,8,M.MO,10)},
+{t:'Most common issues',h:['Issue','Cases','% of faults'],r:topc(c.F,6,M.IS,10,c.n)},
+{t:'Steps taken',h:['Action','Cases','% of faults'],r:topc(c.F,9,M.AC,8,c.n)},
+{t:'Installations (Solar Gen and IONA)',h:['Metric','This period','Previous period','Change'],r:[['Installations completed',c.ins,p.ins,chg(c.ins,p.ins)],['Of which installed late (after 14 days)',c.late,p.late,''],['Installations pending now (all open)',pendNow,'–','']]},
+{t:'Installations by product',h:['Product','Completed this period','Pending now'],r:M.P.map((n,i)=>[n,repData(P.lo,P.hi,i).ins,M.I.filter(r=>r[3]==0&&r[0]==i).length]).filter(r=>r[1]||r[2])},
+{t:'Reasons installations are pending',h:['Reason','Pending installations','% of pending'],r:topc(pend,4,M.RS,10,pendNow)}]};
+const f=v=>typeof v=='number'?Math.round(v*100)/100:v;
+$('report').innerHTML=`<h2>${REP.title}</h2><div class="note">Period: ${REP.period} · compared with ${REP.prev} · generated ${REP.gen}</div><div class="note">Faults are counted by date received at the service centre. Pending installations show everything still open today.</div>`+REP.sec.map(s=>`<h4>${s.t}</h4><div class="tw"><table><thead><tr>${s.h.map((x,i)=>`<th class="${i?'n':''}">${x}</th>`).join('')}</tr></thead><tbody>${s.r.length?s.r.map(r=>`<tr>${r.map((x,i)=>`<td class="${i?'n':''}">${typeof x=='number'?f(x).toLocaleString():x}</td>`).join('')}</tr>`).join(''):'<tr><td colspan="'+s.h.length+'">None in this period</td></tr>'}</tbody></table></div>`).join('')}
+function repCsvText(){const q=v=>'"'+String(v).replace(/"/g,'""')+'"',o=[[REP.title],['Period',REP.period],['Compared with',REP.prev],['Generated',REP.gen],[]];REP.sec.forEach(s=>{o.push([s.t],s.h,...s.r,[])});return'﻿'+o.map(r=>r.map(q).join(',')).join('\r\n')}
+function repCsv(){if(!REP)return;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([repCsvText()],{type:'text/csv;charset=utf-8'}));a.download=REP.title.replace(/ /g,'_')+'_'+REP.period.slice(0,10)+'.csv';document.body.appendChild(a);a.click();a.remove()}
+$('rp').onchange=drawReport;
+function snap(){const o={};C.forEach(c=>{if(F[c[0]]!=='')o[c[0]]=M[c[4]][F[c[0]]]});return o}
+function load(){$('stamp').textContent='Updating…';
+fetch('/api/data',{credentials:'same-origin'}).then(r=>r.ok?r.text():r.text().then(t=>{throw new Error(t.slice(0,300))})).then(txt=>{const d=JSON.parse(txt),s=M?snap():{},dim=$('dim').value;M=d;fill();
+C.forEach(c=>{if(c[0] in s){const i=M[c[4]].indexOf(s[c[0]]);if(i>=0){F[c[0]]=i;$(c[0]).value=i}}});if(dim)$('dim').value=dim;
+$('stamp').textContent='Live · updated '+new Date().toLocaleTimeString();draw();drawReport()}).catch(e=>{$('stamp').textContent='Update failed: '+(e&&e.message||e)})}
+load();setInterval(()=>{if(!document.hidden)load()},120000);
+</script></body></html>

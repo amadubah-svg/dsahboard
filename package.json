@@ -1,0 +1,7 @@
+{
+  "name": "product-performance-dashboard",
+  "version": "1.0.0",
+  "private": true,
+  "engines": { "node": ">=18" },
+  "dependencies": { "google-auth-library": "^9.15.0" }
+}

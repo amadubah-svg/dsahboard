@@ -1,0 +1,7 @@
+{
+  "rewrites": [{ "source": "/", "destination": "/api/page" }],
+  "functions": {
+    "api/page.js": { "includeFiles": "index.html" },
+    "api/data.js": { "maxDuration": 60 }
+  }
+}
